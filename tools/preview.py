@@ -8,13 +8,15 @@ def swap(s, a, c):
 hide = '<meta name="robots" content="noindex,nofollow">'
 clock = "<script>{const real=Date.now.bind(Date),jump=Date.parse('2027-01-01T00:00:00+05:30')-real()-15500;Date.now=()=>real()+jump}</script>"
 s = swap((R / 'index.html').read_text(), '<meta charset="utf-8">', '<meta charset="utf-8">' + hide + clock)
+s = s.replace('./ascii-anything/', './').replace('ascii-anything/w0', 'w0').replace('url(ascii-anything/', 'url(')
+for f in 'title', 'text', 'deva': shutil.copy(A / f'{f}.woff2', O / f'{f}.woff2')
 (O / 'index.html').write_text(swap(s, 'https://ascii-anything.devayana.dev/', 'gift.html'))
-for f in 'art.webp', 'font.woff2', 'favicon.svg', 'favicon.ico', 'favicon-96.png', 'icon-192.png', 'apple-touch-icon.png': shutil.copy(R / f, O / f)
+for f in 'art.webp', 'favicon.svg', 'favicon.ico', 'favicon-96.png', 'icon-192.png', 'apple-touch-icon.png': shutil.copy(R / f, O / f)
 h, c, j = ((A / f).read_text() for f in ('index.html', 'style.css', 'app.js'))
 c = swap(c, '/deva.woff2', 'deva.woff2')
 for f in 'mono', 'text', 'bold', 'title': c = swap(c, f'/{f}.woff2', 'data:font/woff2;base64,' + b(A / f'{f}.woff2'))
 j = swap(j, "WebAssembly.instantiateStreaming(fetch('/shows.wasm'),", "WebAssembly.instantiate(Uint8Array.from(atob('" + b(A / 'shows.wasm') + "'),c=>c.charCodeAt(0)),")
-for f in 'lenis.js', 'walk.js', 'deva.woff2': shutil.copy(A / f, O / f)
+for f in 'lenis.js', 'walk.js', 'alive.js', 'deva.woff2': shutil.copy(A / f, O / f)
 h = swap(h, '<meta charset="utf-8">', '<meta charset="utf-8">' + hide)
 h = swap(h, '<link rel="stylesheet" href="/style.css">', '<style>' + c + '</style>')
 h = swap(h, '<link rel="preload" href="/shows.wasm" as="fetch" crossorigin>', '')
