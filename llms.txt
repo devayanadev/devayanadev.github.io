@@ -1,10 +1,18 @@
 # Devayana
 
-> A path of the pathless.
+> Devayana is Dev Sharma's home for free, open-source tools. The first is ASCII Anything, which plays videos and pictures as living text in your terminal.
 
-Devayana is the word which came into meaning because language wasn’t enough to describe the vastness of them, the greatness of them. To all such great beings we bow down, and we offer our prayers to let them guide us in life.
+ASCII Anything is a free, open-source command-line program (Apache 2.0) that plays videos and pictures as text characters in the terminal, in real time. Version 0.1.0 is an early preview without sound, released on 1 January 2027. It runs on Linux, and on Windows through WSL. There is no native Windows version yet, and Macs are untested.
 
-Something sweet is revealed at midnight on 1 January 2027, India time.
-
+- Install: `curl -fsSL https://devayana.dev/install.sh | sh`
+- Needs: a C compiler, make, zlib headers and ffmpeg
+- Try: `ascii-anything --demo`, then `ascii-anything movie.mp4`
+- Code: https://github.com/devayanadev/ascii-anything
 - Site: https://devayana.dev/
-- Code: https://github.com/devayanadev
+- Free converter in the browser: https://devayana.dev/ascii-converter/
+- Guide, 5 tools compared: https://devayana.dev/play-video-in-terminal/
+- Maker: Dev Sharma, https://github.com/dev2180
+
+## The name
+
+Devayana is the word which came into meaning because language wasn’t enough to describe the vastness of them, the greatness of them. To all such great beings we bow down, and we offer our prayers to let them guide us in life. Devayana: a path of the pathless.

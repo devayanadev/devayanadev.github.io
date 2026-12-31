@@ -1,0 +1,12 @@
+# Tells Bing and other IndexNow search engines about new pages as soon as the site is published.
+name: indexnow
+on: page_build
+permissions: {}
+jobs:
+  ping:
+    if: github.event.build.status == 'built'
+    runs-on: ubuntu-latest
+    steps:
+      - run: |
+          curl -fsS https://api.indexnow.org/indexnow -H 'content-type: application/json; charset=utf-8' \
+            -d '{"host":"devayana.dev","key":"66e29408ce0a51b064f78a6e473e3925","urlList":["https://devayana.dev/","https://devayana.dev/ascii-converter/","https://devayana.dev/play-video-in-terminal/"]}'

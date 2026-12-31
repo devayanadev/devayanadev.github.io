@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>How to Play a Video in the Terminal: 5 Tools Compared</title>
+<meta name="description" content="Play a video in your Linux, Mac or Windows terminal with one command. Compare mpv, timg, tplay, chafa and ASCII Anything, with sound and SSH tips.">
+<link rel="canonical" href="https://devayana.dev/play-video-in-terminal/">
+<meta name="theme-color" content="#04182b">
+<link rel="icon" href="/favicon.ico?v=4" sizes="48x48"><link rel="icon" href="/icon-192.png?v=4" sizes="192x192" type="image/png"><link rel="apple-touch-icon" href="/apple-touch-icon.png?v=4">
+<meta property="og:type" content="website"><meta property="og:site_name" content="Devayana"><meta property="og:title" content="How to play a video in the terminal"><meta property="og:description" content="Play a video in your Linux, Mac or Windows terminal with one command. Compare mpv, timg, tplay, chafa and ASCII Anything, with sound and SSH tips."><meta property="og:url" content="https://devayana.dev/play-video-in-terminal/"><meta property="og:image" content="https://devayana.dev/launch.jpg"><meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Devayana", "item": "https://devayana.dev/"}, {"@type": "ListItem", "position": 2, "name": "How to play a video in the terminal", "item": "https://devayana.dev/play-video-in-terminal/"}]}, {"@type": "TechArticle", "headline": "How to play a video in the terminal", "datePublished": "2027-01-01", "author": {"@type": "Person", "name": "Dev Sharma", "url": "https://github.com/dev2180"}, "publisher": {"@id": "https://devayana.dev/#org"}}, {"@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Can I play a video over SSH?", "acceptedAnswer": {"@type": "Answer", "text": "Yes. Run the player on the remote computer. The picture travels as text through the SSH connection, so nothing needs to be downloaded. A smaller window or lower frame rate helps on a slow line."}}, {"@type": "Question", "name": "Why does it look blocky?", "acceptedAnswer": {"@type": "Answer", "text": "A terminal draws characters, not pixels, so each cell can only show two colours. Make the font smaller to fit more cells. Terminals with kitty graphics or Sixel can show real pixels, and mpv, timg and chafa support those."}}, {"@type": "Question", "name": "Can I play a video in the Windows terminal?", "acceptedAnswer": {"@type": "Answer", "text": "Yes, through WSL, which runs Linux inside Windows. Run wsl --install in PowerShell once, then use any tool on this page inside it."}}, {"@type": "Question", "name": "Can I hear the sound?", "acceptedAnswer": {"@type": "Answer", "text": "With mpv and tplay, yes. ASCII Anything and timg show the picture only."}}]}]}</script>
+<style>@font-face{font-family:pf;font-style:italic;src:url(/font.woff2) format("woff2");font-display:swap}*{margin:0;padding:0;box-sizing:border-box}body{background:#04182b;color:#d5eef7;font:italic 1rem pf,serif;overflow-x:hidden}h1{font-weight:400;line-height:1.18;color:#f2cd7c;text-wrap:balance}p{font-size:1.25rem;margin-top:2vh}canvas{width:100%}</style>
+<link rel="stylesheet" href="/gift.css"></head><body class="page">
+<header><a href="/">Devayana</a></header>
+<main><h1>How to play a video in the terminal</h1>
+<p class="lead">For sound, use <b>mpv</b>. For a slow or remote terminal, use <b>ASCII Anything</b>, which adjusts each frame to keep up. We make ASCII Anything, so weigh that.</p>
+<div class="text">
+<h2>Five tools compared</h2>
+<div class="scroll" tabindex="0" role="region" aria-label="Comparison of five tools"><table><thead><tr><th>Tool</th><th>Best for</th><th>Sound</th><th>Real pixels</th><th>Command</th></tr></thead><tbody><tr><td>ASCII Anything</td><td>Slow or remote terminals</td><td>No</td><td>No</td><td><code>ascii-anything movie.mp4</code></td></tr><tr><td>mpv</td><td>Watching with sound</td><td>Yes</td><td>Yes</td><td><code>mpv --vo=tct movie.mp4</code></td></tr><tr><td>timg</td><td>Pictures and folders</td><td>No</td><td>Yes</td><td><code>timg movie.mp4</code></td></tr><tr><td>tplay</td><td>ASCII look with sound</td><td>Yes</td><td>No</td><td><code>tplay movie.mp4</code></td></tr><tr><td>chafa</td><td>Pictures and GIFs only</td><td>No</td><td>Yes</td><td><code>chafa picture.jpg</code></td></tr></tbody></table></div>
+<p>“Real pixels” means it can use kitty graphics or Sixel when your terminal supports them. Checked on 31 December 2026.</p>
+<h2>ASCII Anything</h2>
+<p>It measures how fast your terminal draws and sends only the parts of the picture that changed. It runs on Linux and in WSL, has no sound yet, and is an early preview.</p>
+<pre><code>curl -fsSL https://devayana.dev/install.sh | sh
+ascii-anything movie.mp4</code></pre>
+<h2>mpv</h2>
+<p>A full media player that can also draw in the terminal. Choose this for films, sound and subtitles.</p>
+<pre><code>sudo apt install mpv
+mpv --vo=tct movie.mp4</code></pre>
+<p>In a terminal with kitty graphics, try <code>--vo=kitty</code> for a sharper picture. Which outputs you have depends on how your copy was built; <code>mpv --vo=help</code> lists them.</p>
+<h2>timg</h2>
+<p>A picture and video viewer that picks the sharpest method your terminal supports, and can show many pictures in a grid.</p>
+<pre><code>sudo apt install timg
+timg movie.mp4</code></pre>
+<h2>tplay</h2>
+<p>Plays videos and YouTube links as ASCII, with sound and playback controls. It’s written in Rust and installs with Cargo.</p>
+<pre><code>cargo install tplay
+tplay movie.mp4</code></pre>
+<h2>chafa</h2>
+<p>Excellent for still pictures and animated GIFs, with fine control over characters and colours. It isn’t a video player.</p>
+<pre><code>sudo apt install chafa
+chafa picture.jpg</code></pre>
+<h2>Can I play a video over SSH?</h2>
+<p>Yes. Run the player on the remote computer. The picture travels as text through the SSH connection, so nothing needs to be downloaded. A smaller window or lower frame rate helps on a slow line.</p>
+<h2>Why does it look blocky?</h2>
+<p>A terminal draws characters, not pixels, so each cell can only show two colours. Make the font smaller to fit more cells. Terminals with kitty graphics or Sixel can show real pixels, and mpv, timg and chafa support those.</p>
+<h2>Can I play a video in the Windows terminal?</h2>
+<p>Yes, through WSL, which runs Linux inside Windows. Run <code>wsl --install</code> in PowerShell once, then use any tool on this page inside it.</p>
+<h2>Can I hear the sound?</h2>
+<p>With mpv and tplay, yes. ASCII Anything and timg show the picture only.</p>
+</div>
+</main>
+<footer><a href="/">ASCII Anything</a><a href="/ascii-converter/">Picture and video to ASCII converter</a><a href="/play-video-in-terminal/">How to play a video in the terminal</a><a href="https://github.com/devayanadev/ascii-anything">Code on GitHub</a></footer>
+<div style="height:8vh"></div>
+</body></html>
