@@ -38,3 +38,4 @@ html.lenis{scroll-behavior:auto;height:auto}.lenis.lenis-stopped{overflow:clip}
 .arrive body::after{content:"";position:fixed;inset:0;z-index:9;pointer-events:none;background:radial-gradient(circle,#fffbe9,#ffdf9f 32%,#f2a64a 70%,#c0641c);animation:arrive 1.9s .15s cubic-bezier(.3,0,.2,1) both}@keyframes arrive{to{opacity:0;scale:1.25;visibility:hidden}}
 
 #sanskrit{font-family:Yatra,serif;font-size:1.15em}#sanskrit[hidden]{display:none}
+#notyet{display:none}.early #journey{display:none}.early #notyet{display:block;text-align:center;padding:14vh 24px}
