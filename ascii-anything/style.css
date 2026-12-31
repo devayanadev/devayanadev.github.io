@@ -34,3 +34,5 @@ footer{margin-top:clamp(80px,11vw,160px);padding:30px clamp(20px,6vw,96px) 48px;
 #story .shot::after{background-color:#0000}#install::after{content:"";position:absolute;inset:auto 0 0;height:22vh;background:linear-gradient(#0a070c00,#0a070c)}
 @media(max-width:760px){#install{padding-top:60vh;background:#0a070c}#install picture{bottom:auto;height:82vh}#install::before{bottom:auto;height:82vh;background:linear-gradient(#0a070c00 52%,#0a070c 92%)}#install::after{display:none}.pane .type,#yours code{font-size:.95rem}.tabs button{padding:0 4px;font-size:.88rem;white-space:nowrap}}
 #install::before,#install::after{z-index:1}#install .in{z-index:2}
+html.lenis{scroll-behavior:auto;height:auto}.lenis.lenis-stopped{overflow:clip}
+.come{opacity:0;transform:translateY(34px);transition:opacity .9s cubic-bezier(.16,.8,.24,1),transform .9s cubic-bezier(.16,.8,.24,1),border-color .2s}.come.here{opacity:1;transform:none}td b{transform-origin:left;transition:transform 1.3s .25s cubic-bezier(.16,.8,.24,1)}tr.come:not(.here) b{transform:scaleX(0)}

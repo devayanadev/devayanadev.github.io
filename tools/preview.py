@@ -13,6 +13,7 @@ for f in 'art.webp', 'font.woff2', 'favicon.svg', 'favicon.ico', 'favicon-96.png
 h, c, j = ((A / f).read_text() for f in ('index.html', 'style.css', 'app.js'))
 for f in 'mono', 'text', 'bold', 'title': c = swap(c, f'/{f}.woff2', 'data:font/woff2;base64,' + b(A / f'{f}.woff2'))
 j = swap(j, "WebAssembly.instantiateStreaming(fetch('/shows.wasm'),", "WebAssembly.instantiate(Uint8Array.from(atob('" + b(A / 'shows.wasm') + "'),c=>c.charCodeAt(0)),")
+shutil.copy(A / 'lenis.js', O / 'lenis.js')
 h = swap(h, '<meta charset="utf-8">', '<meta charset="utf-8">' + hide)
 h = swap(h, '<link rel="stylesheet" href="/style.css">', '<style>' + c + '</style>')
 h = swap(h, '<link rel="preload" href="/shows.wasm" as="fetch" crossorigin>', '')

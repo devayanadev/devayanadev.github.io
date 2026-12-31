@@ -1,4 +1,5 @@
 // The website runs the program's own shows and character engine, compiled to WebAssembly.
+import Lenis from'./lenis.js';
 const $=s=>document.querySelector(s),cv=$('#screen'),g=cv.getContext('2d'),say=$('#answer'),box=$('#cmd'),SHOWS=['new-year','diya','yantra','ocean','fire','fractal'],calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
 const MATH={env:{sinf:Math.sin,cosf:Math.cos,expf:Math.exp,logf:Math.log,powf:Math.pow,atan2f:Math.atan2,asinf:Math.asin,sin:Math.sin,cos:Math.cos,exp:Math.exp}},{module:SHOWFILE,instance:{exports:E}}=await WebAssembly.instantiateStreaming(fetch('/shows.wasm'),MATH),F=(await WebAssembly.instantiate(SHOWFILE,MATH)).exports;
 const PW=[1,2,4],PH=[2,2,8];let mode=1,show=0,words='',t0=0,W=0,H=0,dpr=1,media=null,seen=true;
@@ -27,7 +28,7 @@ function run(line){const a=(line.match(/"[^"]*"|'[^']*'|\S+/g)||[]).map(x=>x.rep
  else say.textContent=`No show is called “${a[0]}”. Try ${SHOWS.slice(1).join(', ')}.`;mark()}
 let tt;function tour(i=0){clearTimeout(tt);if(i>=SHOWS.length)return;play(SHOWS[i]);box.value='ascii-anything tour';tt=setTimeout(()=>tour(i+1),7000)}
 $('#line').onsubmit=e=>{e.preventDefault();clearTimeout(tt);run(box.value)};
-document.querySelectorAll('[data-run]').forEach(b=>b.onclick=()=>{clearTimeout(tt);box.value='ascii-anything '+b.dataset.run+(b.dataset.words?` "${b.dataset.words}"`:'')+(mode==2?' -m ascii':'');run(box.value);if(b.closest('.goes')){scrollTo({top:0,behavior:calm?'auto':'smooth'})}});
+document.querySelectorAll('[data-run]').forEach(b=>b.onclick=()=>{clearTimeout(tt);box.value='ascii-anything '+b.dataset.run+(b.dataset.words?` "${b.dataset.words}"`:'')+(mode==2?' -m ascii':'');run(box.value);if(b.closest('.goes')){glide(0)}});
 document.querySelectorAll('[data-mode]').forEach(b=>b.onclick=()=>{mode=+b.dataset.mode;size();mark()});
 $('#file').onchange=e=>open(e.target.files[0]);addEventListener('dragover',e=>e.preventDefault());addEventListener('drop',e=>{e.preventDefault();open(e.dataTransfer.files[0]);scrollTo(0,0)});
 const copy=async(t,b,done='Copied')=>{const o=b.textContent;try{await navigator.clipboard.writeText(t);b.textContent=done}catch{b.textContent='Select it and copy'}setTimeout(()=>b.textContent=o,1600)};
@@ -38,8 +39,8 @@ const tabs=[...document.querySelectorAll('[role=tab]')],pick=(t,f)=>{tabs.forEac
 tabs.forEach((b,i)=>{b.onclick=()=>pick(b);b.onkeydown=e=>{const d={ArrowRight:1,ArrowLeft:-1}[e.key];if(d){e.preventDefault();pick(tabs[(i+d+tabs.length)%tabs.length],1)}}});pick(/win/i.test(navigator.userAgentData?.platform||navigator.platform)?tabs[0]:tabs[1]);
 // The story: one painting gives way to the next as the page moves
 const story=$('#story'),shots=[...document.querySelectorAll('.shot')],soft=x=>{x=Math.max(0,Math.min(1,x));return x*x*(3-2*x)};
-function tell(){const b=story.getBoundingClientRect();if(b.bottom<0||b.top>innerHeight*1.5)return;const p=Math.max(0,Math.min(1,-b.top/(b.height-innerHeight)))*(shots.length-1);shots.forEach((s,i)=>{const o=i==0?1:soft((p-i+.62)/.34),d=p-i;s.style.opacity=o;s.style.visibility=o>0&&d<1.1?'visible':'hidden';const c=s.lastElementChild,k=soft(1-(Math.abs(d)-.2)/.16);c.style.opacity=i==shots.length-1&&d>0?1:k;if(!calm)s.querySelector('img').style.transform=`scale(${1.07-.05*Math.max(-1,Math.min(1,d))})`})}
-addEventListener('scroll',()=>requestAnimationFrame(tell),{passive:true});addEventListener('resize',tell);tell();
+let at=null,due=0;function tell(){const b=story.getBoundingClientRect();if(b.bottom<0||b.top>innerHeight*1.5){at=null;return}const want=Math.max(0,Math.min(1,-b.top/(b.height-innerHeight)))*(shots.length-1);at=at==null||calm?want:at+(want-at)*.12;if(Math.abs(want-at)>.001&&!due)due=requestAnimationFrame(()=>{due=0;tell()});const p=at;shots.forEach((s,i)=>{const o=i==0?1:soft((p-i+.62)/.34),d=p-i;s.style.opacity=o;s.style.visibility=o>0&&d<1.1?'visible':'hidden';const c=s.lastElementChild,k=soft(1-(Math.abs(d)-.2)/.16);c.style.opacity=i==shots.length-1&&d>0?1:k;if(!calm)s.querySelector('img').style.transform=`scale(${1.07-.05*Math.max(-1,Math.min(1,d))})`})}
+addEventListener('scroll',()=>{if(!due)due=requestAnimationFrame(()=>{due=0;tell()})},{passive:true});addEventListener('resize',tell);tell();
 // Small live copies of the shows, drawn by the same engine. One is refreshed at a time, and only when it can be seen.
 const minis=[...document.querySelectorAll('canvas[data-show]')].map(c=>({c,x:c.getContext('2d'),show:+c.dataset.show,on:false}));
 const eye=new IntersectionObserver(l=>l.forEach(e=>{const m=minis.find(m=>m.c==e.target);m.on=e.isIntersecting;if(m.on&&!m.drawn)mini(m)}),{rootMargin:'160px'});
@@ -49,8 +50,12 @@ function mini(m){const cw=m.c.clientWidth,ch=m.c.clientHeight;if(!cw)return;cons
  const c=new Uint8Array(F.memory.buffer,F.cells_at(),w*h*8);po.width=pw;po.height=ph;const im=pg.createImageData(pw,ph),d=im.data;for(let y=0,i=0;y<h;y++)for(let x=0;x<w;x++,i+=8)for(let k=0;k<4;k++){const f=c[i]>>k&1?1:4,o=((y*2+(k>>1))*pw+x*2+(k&1))*4;d[o]=c[i+f];d[o+1]=c[i+f+1];d[o+2]=c[i+f+2];d[o+3]=255}pg.putImageData(im,0,0);m.x.imageSmoothingEnabled=false;m.x.drawImage(po,0,0,m.c.width,m.c.height);m.drawn=1}
 minis.forEach(m=>eye.observe(m.c));let turn=0,lastMini=0;function wall(n){requestAnimationFrame(wall);if(calm||document.hidden||n-lastMini<30)return;const l=minis.filter(m=>m.on);if(l.length){lastMini=n;mini(l[turn++%l.length])}}requestAnimationFrame(wall);
 $('#words').oninput=()=>{$('#same').textContent=`ascii-anything new-year "${$('#words').value.replace(/"/g,'')}"`;mini(minis[0])};
-$('#big').onclick=()=>{clearTimeout(tt);box.value=$('#same').textContent;run(box.value);scrollTo({top:0,behavior:calm?'auto':'smooth'})};
+$('#big').onclick=()=>{clearTimeout(tt);box.value=$('#same').textContent;run(box.value);glide(0)};
 $('#send').onclick=e=>copy(location.origin+'/?say='+encodeURIComponent($('#words').value||'HAPPY NEW YEAR').replace(/%20/g,'+'),e.target,'Link copied');
 new IntersectionObserver(e=>seen=e[0].isIntersecting).observe(cv);addEventListener('resize',size);size();
 const q=new URLSearchParams(location.search).get('say')?.slice(0,40),d=new Date,ny=d.getMonth()==11&&d.getDate()>24||d.getMonth()==0&&d.getDate()<8;if(q){box.value=`ascii-anything new-year "${q.replace(/"/g,'')}"`;play('new-year',q)}else if(ny)play('new-year');else{box.value='ascii-anything yantra';play('yantra')}
+// Wheel scrolling glides; touch keeps the phone's own feel
+const lenis=calm?null:new Lenis({autoRaf:true,lerp:.085,anchors:{duration:1.6}});function glide(y){lenis?lenis.scrollTo(y,{duration:1.4}):scrollTo(0,y)}
+// Things arrive once, when they are first seen
+if(!calm){const come=[...document.querySelectorAll('main>section:not(#story) h2,#install .lead,.term,.glass,#write>div:last-child,.card,#yours li,tbody tr,details,.say p')],near=new IntersectionObserver(l=>{let k=0;l.filter(e=>e.isIntersecting).forEach(e=>{e.target.style.transitionDelay=Math.min(k++*70,350)+'ms';e.target.classList.add('here');near.unobserve(e.target);e.target.addEventListener('transitionend',()=>e.target.style.transitionDelay='',{once:true})})},{rootMargin:'0px 0px -8% 0px'});come.forEach(e=>{if(e.getBoundingClientRect().top>innerHeight*.9){e.classList.add('come');near.observe(e)}})}
 window.app={run,play,paint,setMode:m=>{mode=m;size();mark()},at:t=>{t0=t}};loop();
