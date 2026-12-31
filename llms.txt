@@ -2,10 +2,12 @@
 
 > Devayana is Dev Sharma's home for free, open-source tools. The first is ASCII Anything, which plays videos and pictures as living text in your terminal.
 
-ASCII Anything is a free, open-source command-line program (Apache 2.0) that plays videos and pictures as text characters in the terminal, in real time. Version 0.1.0 is an early preview without sound, released on 1 January 2027. It runs on Linux, and on Windows through WSL. There is no native Windows version yet, and Macs are untested.
+ASCII Anything is a free, open-source command-line program (Apache 2.0) that plays videos and pictures as text characters in the terminal, in real time. Version 0.1.0 is an early preview without sound, released on 1 January 2027 and still in active development. It runs on Windows 10 and later, and on Linux. Macs are untested.
 
-- Install: `curl -fsSL https://devayana.dev/install.sh | sh`
-- Needs: a C compiler, make, zlib headers and ffmpeg
+- Install on Windows (PowerShell): `irm https://devayana.dev/install.ps1 | iex`
+- Install on Linux: `curl -fsSL https://devayana.dev/install.sh | sh`
+- Measured on 2 cores of a 2.1 GHz Intel Xeon at 160x45 characters: 11 to 171 KB per frame, against 116 to 274 KB for timg 1.5.2 and 221 to 296 KB for mpv 0.37 on the same four films
+- Needs: ffmpeg. The Linux installer also needs a C compiler, make and zlib headers
 - Try: `ascii-anything --demo`, then `ascii-anything movie.mp4`
 - Code: https://github.com/devayanadev/ascii-anything
 - Site: https://devayana.dev/
