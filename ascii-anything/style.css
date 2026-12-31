@@ -36,3 +36,5 @@ footer{margin-top:clamp(80px,11vw,160px);padding:30px clamp(20px,6vw,96px) 48px;
 html.lenis{scroll-behavior:auto;height:auto}.lenis.lenis-stopped{overflow:clip}
 .come{opacity:0;transform:translateY(34px);transition:opacity .9s cubic-bezier(.16,.8,.24,1),transform .9s cubic-bezier(.16,.8,.24,1),border-color .2s}.come.here{opacity:1;transform:none}td b{transform-origin:left;transition:transform 1.3s .25s cubic-bezier(.16,.8,.24,1)}tr.come:not(.here) b{transform:scaleX(0)}
 .arrive body::after{content:"";position:fixed;inset:0;z-index:9;pointer-events:none;background:radial-gradient(circle,#fffbe9,#ffdf9f 32%,#f2a64a 70%,#c0641c);animation:arrive 1.9s .15s cubic-bezier(.3,0,.2,1) both}@keyframes arrive{to{opacity:0;scale:1.25;visibility:hidden}}
+
+#sanskrit{font-family:Yatra,serif;font-size:1.15em}#sanskrit[hidden]{display:none}
