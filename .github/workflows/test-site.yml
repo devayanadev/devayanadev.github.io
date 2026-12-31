@@ -1,0 +1,27 @@
+# Push to the branch "test": the pages are checked, then a test copy goes live at https://devayana.dev/test/
+# The real pages on main are not touched.
+name: Test site
+on:
+  push:
+    branches: [test]
+permissions:
+  contents: write
+concurrency: test-site
+jobs:
+  check-and-publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 tools/preview.py /tmp/test
+      - run: pip install playwright && playwright install --with-deps chromium
+      - run: python3 tools/check.py /tmp/test
+      - name: Put the test copy in the folder test/ of main
+        run: |
+          git fetch origin main
+          git checkout -B publish origin/main
+          rm -rf test && cp -r /tmp/test test
+          git add test
+          git diff --cached --quiet && exit 0
+          git -c user.name="Dev Sharma" -c user.email="110961272+dev2180@users.noreply.github.com" commit -m "Test copy of the launch pages"
+          git push origin publish:main

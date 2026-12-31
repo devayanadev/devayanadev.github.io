@@ -7,4 +7,5 @@ Devayana is the word which came into meaning because language wasn’t enough to
 Something sweet is revealed at midnight on 1 January 2027, India time.
 
 - Site: https://devayana.dev/
+- First release: ASCII Anything, https://ascii-anything.devayana.dev/
 - Code: https://github.com/devayanadev
