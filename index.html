@@ -79,7 +79,7 @@ html.js body.go #t3{animation:rise 1.8s 4.3s both;opacity:1}
 <p class="brand">Devayana</p>
 <h1>Something sweet is on its way</h1>
 <p id="t2">Kept close until midnight on 1 January, by Devi's grace.</p>
-<div id="t3"><div id="left" role="timer">Midnight, 1 January 2027, India time</div><div id="say" role="status">Touch the light in her hand.</div><p id="early" hidden><a href="https://ascii-anything.devayana.dev/">ASCII Anything</a> is here. The rest of the surprise waits for 00:00.</p><a class="more" href="#about">What is Devayana?</a></div>
+<div id="t3"><div id="left" role="timer">Midnight, 1 January 2027, India time</div><div id="say" role="status">Touch the light in her hand.</div><p id="early"><a href="https://ascii-anything.devayana.dev/">ASCII Anything</a> is here. The rest of the surprise waits for 00:00.</p><a class="more" href="#about">What is Devayana?</a></div>
 </main>
 <section id="about"><div>
 <h2>What is Devayana?</h2>
@@ -126,9 +126,9 @@ function tick(){const s=Math.max(0,Math.floor((due-Date.now())/1000)),d=s/86400|
  const text=s?(d?d+(d===1?' day  ':' days  '):'')+two((s/3600|0)%24)+':'+two((s/60|0)%60)+':'+two(s%60):'It is time';
  if(left.dataset.t===text)return;const old=left.dataset.t||'';left.dataset.t=text;
  left.replaceChildren(...[...text].map((c,i)=>{const e=document.createElement('span');e.textContent=c;if(old&&old[i]!==c&&!calm)e.className='tick';if(c===' ')e.style.whiteSpace='pre';return e}));}
-/* five minutes before: the project may be seen, the painted world may not. at midnight the screen goes dark and it opens */
+/* the project may be seen, the painted world may not. at midnight the screen goes dark and it opens */
 const dark=document.createElement('div');dark.id='dark';document.body.append(dark);let going=false,warm=false;
-function gate(){const ms=due-Date.now();if(ms<300000)document.getElementById('early').hidden=false;if(ms<60000&&!warm){warm=true;for(const u of['reveal.html','ascii-anything/walk.js','ascii-anything/alive.js','ascii-anything/lenis.js']){const l=document.createElement('link');l.rel='prefetch';l.href=u;document.head.append(l)}}
+function gate(){const ms=due-Date.now();if(ms<60000&&!warm){warm=true;for(const u of['reveal.html','ascii-anything/walk.js','ascii-anything/alive.js','ascii-anything/lenis.js']){const l=document.createElement('link');l.rel='prefetch';l.href=u;document.head.append(l)}}
  if(ms<=0&&!going){going=true;setTimeout(()=>dark.classList.add('on'),900);setTimeout(()=>location.replace('reveal.html'),2700)}}
 tick();gate();setInterval(()=>{tick();gate()},1000);
 const lines=['Shh… not yet.','She knows. Soon you will too.','Come back at midnight.'];let i=0;
