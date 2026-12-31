@@ -1,0 +1,9 @@
+# ASCII Anything
+
+Free command-line program that plays videos, pictures and built-in shows as text characters in the terminal. Windows 10+ and 64-bit Linux. Version 0.1.0, by Dev Sharma, Devayana.
+
+- Windows: `irm https://ascii-anything.devayana.dev/install | iex`
+- Linux: `curl -fsSL https://ascii-anything.devayana.dev/install | sh`
+- Shows without a file: new-year, diya, yantra, ocean, fire, fractal, tour
+- Your own file (needs ffmpeg): `ascii-anything movie.mp4`
+- Source code is private. The program is free to use.

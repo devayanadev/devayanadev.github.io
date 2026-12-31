@@ -68,7 +68,7 @@ html.js body.go #t3{animation:rise 1.8s 4.3s both;opacity:1}
 #about p{line-height:1.75;text-wrap:balance}
 #about .path{color:#a9e6fb;font-size:clamp(1.4rem,2.6vw,2.1rem);margin-top:4vh}
 .more{display:inline-block;margin-top:1.2vh;color:#f2cd7c;pointer-events:auto;text-underline-offset:5px}
-</style></head><body>
+main>*{transition:filter 1.2s}main.hush>*{animation:hush 1.3s both!important}@keyframes hush{to{opacity:0;filter:blur(12px)}}.gift1{display:inline-block;margin-top:6px;padding:12px 28px;border-radius:99px;background:#f2cd7c;color:#04182b;font-size:1.25rem;text-decoration:none;text-shadow:none;pointer-events:auto}.gift1:focus-visible{outline:2px solid #fff;outline-offset:3px}#when a{color:#f2cd7c}[hidden]{display:none!important}</style></head><body>
 <div id="wash"></div>
 <div class="art"><img src="art.webp" alt="A painting of the Devi dancing in deep blue light, a crescent moon in her hair">
 <button id="light" aria-label="Touch the light in her hand"></button></div>
@@ -85,7 +85,7 @@ html.js body.go #t3{animation:rise 1.8s 4.3s both;opacity:1}
 <p>To all such great beings we bow down, and we offer our prayers to let them guide us in life.</p>
 <p class="path">Devayana: a path of the pathless.</p>
 <h2>When is the reveal?</h2>
-<p>Something sweet is revealed at midnight on 1 January 2027, India time.</p>
+<p id="when">Something sweet is revealed at midnight on 1 January 2027, India time.</p>
 </div></section>
 <script>
 const calm=matchMedia('(prefers-reduced-motion: reduce)').matches,cv=document.getElementById('c'),g=cv.getContext('2d');
@@ -124,10 +124,11 @@ function tick(){const s=Math.max(0,Math.floor((due-Date.now())/1000)),d=s/86400|
  const text=s?(d?d+(d===1?' day  ':' days  '):'')+two((s/3600|0)%24)+':'+two((s/60|0)%60)+':'+two(s%60):'It is time';
  if(left.dataset.t===text)return;const old=left.dataset.t||'';left.dataset.t=text;
  left.replaceChildren(...[...text].map((c,i)=>{const e=document.createElement('span');e.textContent=c;if(old&&old[i]!==c&&!calm)e.className='tick';if(c===' ')e.style.whiteSpace='pre';return e}));}
-tick();setInterval(tick,1000);
+let open=0;function midnight(){if(open||Date.now()<due)return;open=1;const m=document.querySelector('main');m.classList.add('hush');setTimeout(()=>{const h=document.querySelector('h1');h.textContent='ASCII Anything';h.setAttribute('aria-label','ASCII Anything');document.getElementById('t2').textContent='Our first gift to you. It plays videos, pictures and little shows as living text, right in your terminal.';left.hidden=true;say.innerHTML='<a class="gift1" href="https://ascii-anything.devayana.dev/">Open your gift</a>';document.title='ASCII Anything, the first gift from Devayana';const w=document.getElementById('when');if(w)w.innerHTML='Our first gift, revealed at midnight on 1 January 2027, is <a href="https://ascii-anything.devayana.dev/">ASCII Anything</a>.';m.classList.remove('hush')},calm?0:1300)}
+tick();midnight();setInterval(()=>{tick();midnight()},1000);
 const lines=['Shh… not yet.','She knows. Soon you will too.','Come back at midnight.'];let i=0;
 document.getElementById('light').onclick=ev=>{surge=1;const at=ev.currentTarget.getBoundingClientRect();
- [0,180,360].forEach(d=>setTimeout(()=>{const o=document.createElement('div');o.className='ripple';o.style.left=at.x+at.width/2+'px';o.style.top=at.y+at.height/2+'px';document.body.append(o);setTimeout(()=>o.remove(),1700)},d));say.textContent=Date.now()<due?lines[i++%lines.length]:'Welcome.'};
+ [0,180,360].forEach(d=>setTimeout(()=>{const o=document.createElement('div');o.className='ripple';o.style.left=at.x+at.width/2+'px';o.style.top=at.y+at.height/2+'px';document.body.append(o);setTimeout(()=>o.remove(),1700)},d));if(Date.now()<due)say.textContent=lines[i++%lines.length]};
 
 /* her painting leans a little toward you */
 addEventListener('pointermove',e=>{if(!calm)document.querySelector('.art').style.translate=`${(e.clientX/W-.5)*-14}px ${(e.clientY/H-.5)*-10}px`});
