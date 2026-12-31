@@ -16,7 +16,7 @@
 <meta name="twitter:card" content="summary_large_image">
 <script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "Organization", "@id": "https://devayana.dev/#org", "name": "Devayana", "url": "https://devayana.dev/", "slogan": "A path of the pathless", "logo": "https://devayana.dev/favicon.svg", "sameAs": ["https://github.com/devayanadev"]}, {"@type": "WebSite", "name": "Devayana", "url": "https://devayana.dev/", "description": "Devayana, a path of the pathless: the word for a greatness language could not hold. Revealed at midnight, 1 January 2027.", "publisher": {"@id": "https://devayana.dev/#org"}}, {"@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "What is Devayana?", "acceptedAnswer": {"@type": "Answer", "text": "Devayana is the word which came into meaning because language wasn’t enough to describe the vastness of them, the greatness of them. To all such great beings we bow down, and we offer our prayers to let them guide us in life. Devayana: a path of the pathless."}}, {"@type": "Question", "name": "When is the reveal?", "acceptedAnswer": {"@type": "Answer", "text": "Something sweet is revealed at midnight on 1 January 2027, India time."}}]}]}</script>
 <style>
-@font-face{font-family:pf;font-style:italic;src:url(font.woff2) format("woff2")}
+@font-face{font-family:pf;font-style:italic;src:url(font.woff2) format("woff2");font-display:swap}
 *{margin:0;padding:0;box-sizing:border-box}
 html{scroll-behavior:smooth}
 html,body{min-height:100%;overflow-x:hidden;background:#04182b;color:#d5eef7;font:italic 1rem pf,serif}
@@ -68,9 +68,22 @@ html.js body.go #t3{animation:rise 1.8s 4.3s both;opacity:1}
 #about p{line-height:1.75;text-wrap:balance}
 #about .path{color:#a9e6fb;font-size:clamp(1.4rem,2.6vw,2.1rem);margin-top:4vh}
 .more{display:inline-block;margin-top:1.2vh;color:#f2cd7c;pointer-events:auto;text-underline-offset:5px}
+/* the first screen fades as you read on */
+@supports(animation-timeline:scroll()){
+main{animation:leave linear both;animation-timeline:scroll();animation-range:0 50vh}
+}
+@keyframes leave{to{opacity:0}}
+/* a way to hold everything still */
+#hold{position:fixed;z-index:3;top:16px;right:16px;min-height:44px;padding:0 16px;border:1px solid #a9e6fb66;border-radius:22px;background:#04182bcc;color:#a9e6fb;font:inherit;font-size:1rem;cursor:pointer}
+#hold:focus-visible{outline:2px solid #f0c873;outline-offset:3px}
+html:not(.js) #hold{display:none}
+.still .art{animation-play-state:running,paused!important}
+.still #light{animation-play-state:paused}
+.still #left .tick{animation:none}
+@media(prefers-reduced-motion:reduce){#hold{display:none}}
 </style></head><body>
 <div id="wash"></div>
-<div class="art"><img src="art.webp" alt="A painting of the Devi dancing in deep blue light, a crescent moon in her hair">
+<div class="art"><img src="art.webp" width="1080" height="1920" fetchpriority="high" alt="A painting of the Devi dancing in deep blue light, a crescent moon in her hair">
 <button id="light" aria-label="Touch the light in her hand"></button></div>
 <canvas id="c" aria-hidden="true"></canvas>
 <main>
@@ -79,6 +92,7 @@ html.js body.go #t3{animation:rise 1.8s 4.3s both;opacity:1}
 <p id="t2">Kept close until midnight on 1 January, by Devi's grace.</p>
 <div id="t3"><div id="left" role="timer">Midnight, 1 January 2027, India time</div><div id="say" role="status">Touch the light in her hand.</div><a class="more" href="#about">What is Devayana?</a></div>
 </main>
+<button id="hold" type="button">Pause motion</button>
 <section id="about"><div>
 <h2>What is Devayana?</h2>
 <p>Devayana is the word which came into meaning because language wasn’t enough to describe the vastness of them, the greatness of them.</p>
@@ -88,7 +102,7 @@ html.js body.go #t3{animation:rise 1.8s 4.3s both;opacity:1}
 <p>Something sweet is revealed at midnight on 1 January 2027, India time.</p>
 </div></section>
 <script>
-const calm=matchMedia('(prefers-reduced-motion: reduce)').matches,cv=document.getElementById('c'),g=cv.getContext('2d');
+const calm=matchMedia('(prefers-reduced-motion: reduce)').matches,cv=document.getElementById('c'),about=document.getElementById('about'),g=cv.getContext('2d');
 let W,H,px=-999,py=-999,tx=-999,ty=-999,surge=0;
 function size(){const d=Math.min(devicePixelRatio,2);W=innerWidth;H=innerHeight;cv.width=W*d;cv.height=H*d;g.setTransform(d,0,0,d,0,0);if(calm)draw(9000)}
 addEventListener('pointermove',e=>{tx=e.clientX;ty=e.clientY});addEventListener('pointerdown',e=>{tx=px=e.clientX;ty=py=e.clientY});
@@ -97,7 +111,9 @@ const tints=['240,196,106','111,214,255','185,140,255','255,244,224'];
 const galaxy=Array.from({length:1500},(_,i)=>{const r=Math.pow(Math.random(),.75),a=(i%2)*Math.PI+r*4.2+(Math.random()-.5)*(.55+.6*(1-r));return{r,a,k:Math.random()*4|0}});
 let born=null;
 /* silk waves that part gently around your touch */
-function draw(ms){
+let still=false,running=false,lost=0,stopped=0;
+function draw(now){
+ const ms=now-lost;
  const s=ms/1000,tall=H>W;px+=(tx-px)*.06;py+=(ty-py)*.06;surge*=.985;
  g.clearRect(0,0,W,H);g.globalCompositeOperation='lighter';g.lineWidth=1.2;
  for(const [base,amp,sp,dir,col] of [[.83,.085,.22,1,'110,215,255'],[.91,.06,.31,-1,'240,200,115'],[.76,.1,.17,1,'60,125,235']]){
@@ -114,10 +130,17 @@ function draw(ms){
   if((x-cx)**2+(y-cy)**2<(H*.2)**2)continue;g.fillStyle=`rgba(${tints[p.k]},${.55*gin*(1-p.r*.6)})`;g.fillRect(x,y,1.5,1.5);}
  for(const e of motes){const y=((e.y-s*e.v)%1+1)%1,x=e.x*W+Math.sin(s*.6+e.f)*24;
   g.fillStyle=`rgba(${e.f>3?'255,224,160':'170,230,255'},${.55*Math.sin(y*3.14)})`;g.beginPath();g.arc(x,y*H,e.s,0,7);g.fill();}
- if(!calm)requestAnimationFrame(draw);
+ if(calm)return;
+ if(still||about.getBoundingClientRect().top<innerHeight*.15){running=false;stopped=now;return}
+ requestAnimationFrame(draw);
 }
 document.getElementById('wash').style.backgroundImage='linear-gradient(90deg,#04182baa,#04182b22),url('+document.querySelector('.art img').src+')';
-addEventListener('resize',size);size();if(!calm)requestAnimationFrame(draw);
+addEventListener('resize',size);size();
+/* rest while paused, or once the words below have covered the sky */
+function wake(){if(calm||running||still||about.getBoundingClientRect().top<innerHeight*.15)return;running=true;requestAnimationFrame(t=>{if(stopped)lost+=t-stopped;stopped=0;draw(t)})}
+wake();addEventListener('scroll',wake,{passive:true});
+const hold=document.getElementById('hold');
+hold.onclick=()=>{still=!still;document.body.classList.toggle('still',still);hold.textContent=still?'Play motion':'Pause motion';wake()};
 /* midnight, India time */
 const due=Date.parse('2027-01-01T00:00:00+05:30'),left=document.getElementById('left'),say=document.getElementById('say');
 function tick(){const s=Math.max(0,Math.floor((due-Date.now())/1000)),d=s/86400|0,two=v=>String(v).padStart(2,'0');
@@ -130,7 +153,7 @@ document.getElementById('light').onclick=ev=>{surge=1;const at=ev.currentTarget.
  [0,180,360].forEach(d=>setTimeout(()=>{const o=document.createElement('div');o.className='ripple';o.style.left=at.x+at.width/2+'px';o.style.top=at.y+at.height/2+'px';document.body.append(o);setTimeout(()=>o.remove(),1700)},d));say.textContent=Date.now()<due?lines[i++%lines.length]:'Welcome.'};
 
 /* her painting leans a little toward you */
-addEventListener('pointermove',e=>{if(!calm)document.querySelector('.art').style.translate=`${(e.clientX/W-.5)*-14}px ${(e.clientY/H-.5)*-10}px`});
+addEventListener('pointermove',e=>{if(!calm&&!still)document.querySelector('.art').style.translate=`${(e.clientX/W-.5)*-14}px ${(e.clientY/H-.5)*-10}px`});
 /* the letters of the headline arrive one at a time */
 {const h1=document.querySelector('h1');h1.setAttribute('aria-label',h1.textContent);let n=0;
  h1.innerHTML=h1.textContent.split(' ').map(w=>'<b aria-hidden="true">'+[...w].map(c=>`<i style="--n:${n++}">${c}</i>`).join('')+'</b>').join(' ');}
@@ -178,7 +201,7 @@ function opening(){
   requestAnimationFrame(step);
  })(performance.now());
 }
-/* the first screen fades as you read on */
-addEventListener('scroll',()=>{document.querySelector('main').style.opacity=Math.max(0,1-scrollY/(innerHeight*.5))},{passive:true});
-if(calm)reveal();else document.fonts.load('italic 80px pf').then(opening,reveal);
+/* browsers without scroll-driven animation, and reduced motion, fade it here */
+if(calm||!CSS.supports('animation-timeline: scroll()'))addEventListener('scroll',()=>{document.querySelector('main').style.opacity=Math.max(0,1-scrollY/(innerHeight*.5))},{passive:true});
+if(calm)reveal();else Promise.race([document.fonts.load('italic 80px pf'),new Promise((_,no)=>setTimeout(no,1500))]).then(opening,reveal);
 </script></body></html>
