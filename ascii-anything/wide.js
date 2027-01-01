@@ -137,16 +137,17 @@
     const turn = node.querySelector('.dv-turn'), inner = node.querySelector('iframe').contentWindow;
     // Drawing from inside the other page's frame finds both paintings freshly painted.
     const next = step => inner.requestAnimationFrame(() => step(performance.now()));
-    const dpr = Math.min(devicePixelRatio || 1, 1.5), vw = innerWidth, vh = innerHeight, far = Math.hypot(vw, vh), sg = way(), id = ++spin;
+    const dpr = 1, vw = innerWidth, vh = innerHeight, far = Math.hypot(vw, vh), sg = way(), id = ++spin;
     const sheet = () => { const c = document.createElement('canvas'), x = c.getContext('2d'); c.width = vw * dpr; c.height = vh * dpr; x.scale(dpr, dpr); c.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;pointer-events:none'; return x; };
     const world = sheet(), paint = sheet();
     const small = (w, h) => { const c = document.createElement('canvas'); c.width = w; c.height = h; return c; };
-    const haze = small(24, 24), soft = [small(vw, vh), small(vh, vw)];
+    const soft = [small(vw, vh), small(vh, vw)], cool = [small(24, 24), small(24, 24)];
+    let frames = 0;
     node.prepend(world.canvas);
     node.append(paint.canvas);
     const pick = document.createElement('canvas').getContext('2d', { willReadFrequently: true });
     pick.canvas.width = pick.canvas.height = 64;
-    const dabs = Array.from({ length: 700 }, () => ({ a: Math.random() * 6.283, r: Math.sqrt(Math.random()) * far * .7, w: 1.5 + Math.random() * 6, l: .08 + Math.random() * .22, v: .015 + Math.random() * .045, rgb: '60,70,110' }));
+    const dabs = Array.from({ length: 360 }, () => ({ a: Math.random() * 6.283, r: Math.sqrt(Math.random()) * far * .7, w: 1.5 + Math.random() * 6, l: .08 + Math.random() * .22, v: .015 + Math.random() * .045, rgb: '60,70,110' }));
     // The two lights are matched: the one before the turn becomes the one after it.
     let A, B;
     const look = () => {
@@ -166,15 +167,18 @@
       } catch {}
     };
     // A painting with no edge: its colours run on around it, and it fades into them.
-    const hang = (list, sheet2, light, px, py, a, z, alpha) => {
+    const hang = (list, sheet2, mist, light, px, py, a, z, alpha, fresh) => {
       if (alpha <= 0) return;
-      const w = sheet2.width, h = sheet2.height, x = sheet2.getContext('2d'), blur = haze.getContext('2d');
+      const w = sheet2.width, h = sheet2.height, x = sheet2.getContext('2d');
+      // painting the sheet is the heavy part, so it is renewed only now and then; turning it is cheap
+      if (fresh || !sheet2.painted) {
+      sheet2.painted = true;
       x.globalCompositeOperation = 'source-over';
       x.clearRect(0, 0, w, h);
       x.fillStyle = '#0a070c';
       x.fillRect(0, 0, w, h);
       for (const im of list) lay(x, im, w, h);
-      blur.drawImage(sheet2, 0, 0, 24, 24);
+      mist.getContext('2d').drawImage(sheet2, 0, 0, 24, 24);
       // wear the sheet away towards its rim
       x.globalCompositeOperation = 'destination-out';
       for (const [x0, y0, x1, y1] of [[0, 0, w * .2, 0], [w, 0, w * .8, 0], [0, 0, 0, h * .2], [0, h, 0, h * .8]]) {
@@ -183,13 +187,14 @@
         x.fillStyle = g;
         x.fillRect(0, 0, w, h);
       }
+      }
       world.save();
       world.translate(px, py);
       world.rotate(a);
       world.scale(z, z);
       world.translate(-light.x, -light.y);
       world.globalAlpha = alpha * .8;
-      world.drawImage(haze, -far * 1.5, -far * 1.5, far * 3, far * 3);
+      world.drawImage(mist, -far * 1.5, -far * 1.5, far * 3, far * 3);
       world.globalAlpha = alpha;
       world.drawImage(sheet2, -w / 2, -h / 2);
       world.restore();
@@ -209,8 +214,11 @@
       world.globalAlpha = 1;
       world.fillStyle = '#0a070c';
       world.fillRect(0, 0, vw, vh);
-      hang(painting(document), soft[0], A, px, py, a, z, 1);
-      hang(painting(inner.document), soft[1], B, px, py, back, z, over);
+      const fresh = frames++ % 4 === 0;
+      // going in, the page beneath is taken once and then rests; coming back it keeps moving
+      hang(painting(document), soft[0], cool[0], A, px, py, a, z, 1, fresh && to < from);
+      if (to > from && frames === 2) document.documentElement.dataset.covered = '1';
+      hang(painting(inner.document), soft[1], cool[1], B, px, py, back, z, over, fresh);
       if (first) { colour(); first = false; }
       // one light, and the dark closing in around it while the world turns
       const dark = world.createRadialGradient(px, py, far * .06, px, py, far * .55);
