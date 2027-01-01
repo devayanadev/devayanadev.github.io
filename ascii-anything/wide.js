@@ -5,7 +5,7 @@
   const phone = matchMedia('(orientation:portrait) and (max-width:760px)');
   const W = 1100;
   // The choices are not buttons on top of the page. They surface out of it like ink in water,
-  // and once chosen they run back into it, leaving one small ember that calls them again.
+  // and once chosen they melt back into it, leaving one small ember that calls them again.
   const at = f => new URL(f, document.currentScript.src).href;
   const calm = matchMedia('(prefers-reduced-motion:reduce)').matches;
   const css = document.createElement('style');
@@ -14,31 +14,19 @@
 .dv[hidden]{display:none}
 .dv-low{bottom:0;padding-bottom:max(6px,env(safe-area-inset-bottom))}.dv-high{top:0;padding-top:4px}
 .dv-low .dv-ember{position:absolute;bottom:max(2px,env(safe-area-inset-bottom))}.dv-low .dv-words{padding:4px 34px 0}
-.dv-words{display:flex;gap:6px;white-space:nowrap;padding:18px 34px 2px;background:radial-gradient(closest-side,#05040ae0,#05040a99 55%,transparent);visibility:hidden;transition:visibility 0s 1.4s}
-.dv-words button{all:unset;cursor:pointer;padding:12px 10px;font:19px/1.2 dvWords,serif;color:#f0cf98;text-shadow:0 0 14px #f2b65c66,0 1px 3px #000;opacity:0;filter:blur(12px);transform:translateY(26px) scale(1.18);transition:opacity 1.3s,filter 1.4s,transform 1.4s cubic-bezier(.2,.7,.2,1);-webkit-tap-highlight-color:transparent}
-.dv-words button:focus-visible{text-decoration:underline}
+.dv-words{position:relative;display:flex;gap:2px;white-space:nowrap;padding:4px 20px 0;visibility:hidden;transition:visibility 0s 2.2s}
+.dv-words button{all:unset;cursor:pointer;padding:12px 10px;font:22px/1.2 dvWords,serif;color:transparent;-webkit-tap-highlight-color:transparent}
+.dv-words.dv-plain button{color:#f0cf98}
+.dv-words button:focus-visible{text-decoration:underline;text-decoration-color:#f0cf98}
 .dv-on .dv-words{visibility:visible;transition:none;pointer-events:auto}
-.dv-on .dv-words button{opacity:1;filter:blur(0);transform:none}
-.dv-gone .dv-words button{transform:translateY(-6px) scale(1.5)}
 .dv-ember{all:unset;pointer-events:auto;cursor:pointer;width:44px;height:30px;display:grid;place-items:center}
 .dv-ember::after{content:'';width:5px;height:5px;border-radius:50%;background:#ffd9a0;box-shadow:0 0 6px 2px #f2b65caa,0 0 18px 7px #f2b65c2e;animation:dv-breathe 4.5s ease-in-out infinite}
 .dv-on .dv-ember{visibility:hidden}.dv-ember:focus-visible{outline:1px solid #f2b65c66;border-radius:9px}
 @keyframes dv-breathe{50%{opacity:.35}}
-@media (prefers-reduced-motion:reduce){.dv-words button{transform:none!important;filter:none!important}.dv-ember::after{animation:none}}`;
+@media (prefers-reduced-motion:reduce){.dv-ember::after{animation:none}}`;
   document.head.append(css);
-  // the ragged edge of ink, only while the words are moving
-  document.body.insertAdjacentHTML('beforeend', '<svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="dv-ink" x="-40%" y="-150%" width="180%" height="400%"><feTurbulence type="fractalNoise" baseFrequency=".025 .06" numOctaves="3" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="0" xChannelSelector="R" yChannelSelector="G"/></filter></svg>');
-  const warp = document.querySelector('#dv-ink feDisplacementMap');
-  function swirl(el, from, to) {
-    if (calm) return;
-    const t0 = performance.now();
-    el.style.filter = 'url(#dv-ink)';
-    (function step(now) {
-      const k = Math.min(1, ((now || t0) - t0) / 1400), e = 1 - (1 - k) ** 2;
-      warp.setAttribute('scale', Math.max(0, from + (to - from) * e));
-      if (k < 1) requestAnimationFrame(step); else el.style.filter = '';
-    })();
-  }
+  // Chitra's phenomenon: the painting's own strokes stir into the words, and forget them again.
+  const chitra = import(at('phenomenon.js?v=4'));
   // A place for choices: words that surface, and the ember left behind.
   function shelf(where, buttons) {
     const el = document.createElement('div'), words = document.createElement('div'), ember = document.createElement('button');
@@ -48,13 +36,14 @@
     ember.className = 'dv-ember';
     ember.setAttribute('aria-label', 'Viewing choices');
     el.append(words, ember);
-    let timer, y0;
+    let timer, y0, sky;
+    const ready = chitra.then(m => { sky = m.choices(words); }).catch(() => words.classList.add('dv-plain'));
     const api = {
       el,
-      show(ms = 6000) {
+      show(ms = 7500) {
         clearTimeout(timer);
         y0 = scrollY;
-        if (!el.classList.contains('dv-on')) { el.classList.remove('dv-gone'); el.classList.add('dv-on'); swirl(words, 46, 0); }
+        if (!el.classList.contains('dv-on')) { el.classList.add('dv-on'); ready.then(() => sky && el.classList.contains('dv-on') && sky.form()); }
         timer = setTimeout(api.hide, ms);
       },
       moved: () => Math.abs(scrollY - y0) > 80,
@@ -62,8 +51,7 @@
         clearTimeout(timer);
         if (!el.classList.contains('dv-on')) return;
         el.classList.remove('dv-on');
-        el.classList.add('dv-gone');
-        swirl(words, 0, 70);
+        if (sky) sky.melt();
       }
     };
     ember.onclick = () => api.show();
