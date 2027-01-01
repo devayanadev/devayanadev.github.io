@@ -13,7 +13,7 @@
 .dv{position:fixed;z-index:2147483647;left:0;right:0;display:flex;flex-direction:column;align-items:center;pointer-events:none}
 .dv[hidden]{display:none}
 .dv-low{bottom:0;padding-bottom:max(6px,env(safe-area-inset-bottom))}.dv-high{top:0;padding-top:4px}
-.dv-low .dv-ember{position:absolute;bottom:max(2px,env(safe-area-inset-bottom))}.dv-low .dv-words{padding:4px 34px 0}
+.dv-low .dv-words{padding:4px 34px 0}
 .dv-words{position:relative;display:flex;gap:2px;white-space:nowrap;padding:4px 20px 0;visibility:hidden;transition:visibility 0s 2.2s}
 .dv-words button{all:unset;cursor:pointer;padding:12px 10px;font:22px/1.2 dvWords,serif;color:transparent;-webkit-tap-highlight-color:transparent}
 .dv-words.dv-plain button{color:#f0cf98}
@@ -22,6 +22,10 @@
 .dv-ember{all:unset;pointer-events:auto;cursor:pointer;width:44px;height:30px;display:grid;place-items:center}
 .dv-ember::after{content:'';width:5px;height:5px;border-radius:50%;background:#ffd9a0;box-shadow:0 0 6px 2px #f2b65caa,0 0 18px 7px #f2b65c2e;animation:dv-breathe 4.5s ease-in-out infinite}
 .dv-on .dv-ember{visibility:hidden}.dv-ember:focus-visible{outline:1px solid #f2b65c66;border-radius:9px}
+.dv .dv-ember{position:absolute;right:calc(50% - 22px)}
+.dv-low .dv-ember{bottom:max(0px,env(safe-area-inset-bottom))}.dv-high .dv-ember{top:0}
+.dv:not(.dv-on) .dv-ember{right:max(0px,env(safe-area-inset-right));transition:right 1.6s cubic-bezier(.45,0,.2,1) .9s}
+@media (prefers-reduced-motion:reduce){.dv:not(.dv-on) .dv-ember{transition:none}}
 @keyframes dv-breathe{50%{opacity:.35}}
 @media (prefers-reduced-motion:reduce){.dv-ember::after{animation:none}}`;
   document.head.append(css);
