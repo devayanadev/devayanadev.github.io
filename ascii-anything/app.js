@@ -77,7 +77,10 @@ $('#words').oninput=()=>{$('#same').textContent=`ascii-anything new-year "${$('#
 $('#big').onclick=()=>{clearTimeout(tt);box.value=$('#same').textContent;run(box.value);glide(0)};
 $('#send').onclick=e=>copy(location.origin+'/?say='+encodeURIComponent($('#words').value||'HAPPY NEW YEAR').replace(/%20/g,'+'),e.target,'Link copied');
 new IntersectionObserver(e=>seen=e[0].isIntersecting).observe(cv);addEventListener('resize',size);size();
-const q=new URLSearchParams(location.search).get('say')?.slice(0,40),d=new Date,ny=d.getMonth()==11&&d.getDate()>24||d.getMonth()==0&&d.getDate()<8;if(q){box.value=`ascii-anything new-year "${q.replace(/"/g,'')}"`;play('new-year',q)}else if(ny)play('new-year');else{box.value='ascii-anything yantra';play('yantra')}
+const q=new URLSearchParams(location.search).get('say')?.slice(0,40),d=new Date,ny=d.getMonth()==11&&d.getDate()>24||d.getMonth()==0&&d.getDate()<8;if(q){box.value=`ascii-anything new-year "${q.replace(/"/g,'')}"`;play('new-year',q)}else{
+ // One quiet flame to begin with. The command is typed in front of the visitor once the line appears.
+ const line='ascii-anything diya';box.value=line;play('diya');
+ addEventListener('dv-line',()=>{if(document.activeElement===box||box.value!==line)return;let i=0;box.value='';(function type(){if(document.activeElement===box)return;box.value=line.slice(0,++i);if(i<line.length)setTimeout(type,90)})()},{once:true})}
 // Wheel scrolling glides; touch keeps the phone's own feel
 const lenis=calm?null:new Lenis({autoRaf:true,lerp:.085,anchors:{duration:1.2}});function glide(y){lenis?lenis.scrollTo(y,{duration:1.4}):scrollTo(0,y)}
 // Things arrive once, when they are first seen

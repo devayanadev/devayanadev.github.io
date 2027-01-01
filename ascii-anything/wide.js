@@ -76,28 +76,14 @@
     name();
     return b;
   }
-  // Two lights on an endless path, shown while the sideways page opens.
+  // The Devi yantra, painted in sindoor and breathing, while the sideways page opens.
+  const mark = at('yantra-paint.webp');
   function loader() {
-    const c = document.createElement('canvas');
-    c.width = 480; c.height = 240;
-    c.style.cssText = 'position:absolute;left:50%;top:50%;width:240px;translate:-50% -50%;pointer-events:none';
-    const g = c.getContext('2d');
-    (function draw(ms) {
-      if (ms && !c.isConnected) return;
-      g.clearRect(0, 0, 480, 240);
-      g.globalCompositeOperation = 'lighter';
-      const t = (ms || 0) / 420, meet = Math.abs(Math.cos(t)) ** 8;
-      for (const [way, colour] of [[1, '90,190,255'], [-1, '242,182,92']]) {
-        for (let i = 26; i >= 0; i--) {
-          const a = Math.PI / 2 + way * (t - i * 0.06), d = 1 + Math.sin(a) ** 2;
-          const x = 240 + 190 * Math.cos(a) / d, y = 120 + 190 * Math.sin(a) * Math.cos(a) / d;
-          const white = i < 6 ? meet : 0;
-          g.fillStyle = white > 0.5 ? `rgba(255,250,235,${(1 - i / 27) * 0.5})` : `rgba(${colour},${(1 - i / 27) * 0.35})`;
-          g.beginPath(); g.arc(x, y, 13 * (1 - i / 34) + 4 * meet, 0, 7); g.fill();
-        }
-      }
-      requestAnimationFrame(draw);
-    })(0);
+    const c = new Image();
+    c.src = mark;
+    c.alt = '';
+    c.style.cssText = 'position:absolute;left:50%;top:50%;width:min(300px,80vmin);translate:-50% -50%;pointer-events:none';
+    c.animate?.([{ filter: 'brightness(.72)' }, { filter: 'brightness(1.4)' }], { duration: 2200, iterations: Infinity, direction: 'alternate', easing: 'ease-in-out' });
     return c;
   }
   const btn = document.createElement('button');
