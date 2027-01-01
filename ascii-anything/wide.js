@@ -93,58 +93,165 @@
   const remember = v => { try { sessionStorage.setItem('dvPhone', v); } catch {} };
   const prefersPhone = () => { try { return sessionStorage.getItem('dvPhone') === '1'; } catch { return false; } };
 
-  // The page is kept centred and turned about its middle, so the turn itself can be watched.
+  // No frame is ever seen. The painting is already flowing, it is the painting that turns,
+  // and the sideways page surfaces out of it, always large enough to hide its own edges.
+  const QUARTER = Math.PI / 2, smooth = v => { v = Math.max(0, Math.min(1, v)); return v * v * (3 - 2 * v); };
+  const ease = v => { v = Math.max(0, Math.min(1, v)); return v * v * v * (v * (v * 6 - 15) + 10); };
+  let ang = 0, spin = 0;
+  const way = () => flipped ? -1 : 1;
+  // How large a w by h sheet, turned by a, must be to leave no corner of the screen bare.
+  const cover = (w, h, a) => { const c = Math.abs(Math.cos(a)), s = Math.abs(Math.sin(a)), vw = innerWidth, vh = innerHeight; return Math.max((vw * c + vh * s) / w, (vw * s + vh * c) / h); };
   function fit() {
     const vw = innerWidth, vh = innerHeight, s = vh / W;
-    const at = turned ? `rotate(${flipped ? -90 : 90}deg) scale(1)` : `rotate(0deg) scale(${vw / vh})`;
-    Object.assign(box.firstChild.style, { position: 'absolute', left: '50%', top: '50%', width: vh + 'px', height: vw + 'px', transform: 'translate(-50%,-50%) ' + at });
+    Object.assign(box.querySelector('.dv-turn').style, { position: 'absolute', left: '50%', top: '50%', width: vh + 'px', height: vw + 'px', transform: `translate(-50%,-50%) rotate(${way() * ang}rad) scale(${cover(vh, vw, ang)})` });
     frame.style.cssText = `border:0;width:${W}px;height:${Math.round(vw / s)}px;transform-origin:0 0;transform:scale(${s})`;
   }
-  // Wet strokes in the painting's own colours, carried round with the page.
-  function swirl(ms) {
-    const im = new Image();
-    im.onload = () => {
-      if (!box) return;
-      const c = document.createElement('canvas'), x = c.getContext('2d'), vw = innerWidth, vh = innerHeight, far = Math.hypot(vw, vh) / 2;
-      c.width = vw; c.height = vh;
-      c.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;pointer-events:none';
-      const pick = document.createElement('canvas').getContext('2d', { willReadFrequently: true });
-      pick.canvas.width = pick.canvas.height = 64;
-      pick.drawImage(im, 0, 0, 64, 64);
-      const px = pick.getImageData(0, 0, 64, 64).data;
-      const dabs = Array.from({ length: 900 }, () => {
-        const a = Math.random() * 6.283, r = Math.sqrt(Math.random()) * far, i = (Math.random() * 4096 | 0) * 4;
-        return { a, r, w: 2 + Math.random() * 9, l: .12 + Math.random() * .34, rgb: `${px[i] + 30},${px[i + 1] + 25},${px[i + 2] + 35}` };
-      });
-      box.append(c);
-      x.lineCap = 'round';
-      let t0;
-      const step = now => {
-        t0 ??= now;
-        const u = (now - t0) / ms;
-        if (u >= 1 || !box) return c.remove();
-        x.clearRect(0, 0, vw, vh);
-        for (const d of dabs) {
-          const v = Math.max(0, Math.min(1, u * 1.35 - d.r / far * .35)), e = v * v * (3 - 2 * v);
-          const a = d.a + e * Math.PI / 2 * (flipped ? -1 : 1), tail = d.l * Math.sin(Math.PI * v);
-          x.strokeStyle = `rgba(${d.rgb},${.55 * Math.sin(Math.PI * u)})`;
-          x.lineWidth = d.w;
-          x.beginPath();
-          x.arc(vw / 2, vh / 2, d.r, a - tail * (flipped ? -1 : 1), a, flipped);
-          x.stroke();
-        }
-        requestAnimationFrame(step);
-      };
-      requestAnimationFrame(step);
+  // The painting that is really on a page, still moving: its painted canvases, else its still picture.
+  const painting = doc => {
+    const live = [...doc.querySelectorAll('#walk, canvas#film, canvas#screen')].filter(c => !c.classList.contains('gone') && c.getClientRects().length > 0 && c.getBoundingClientRect().bottom > 0 && c.getBoundingClientRect().top < doc.defaultView.innerHeight && c.ownerDocument.defaultView.getComputedStyle(c).opacity > 0);
+    return live.length ? live : [...doc.querySelectorAll('.stage .shot img')].slice(0, 1);
+  };
+  const lay = (x, im, w, h) => {
+    const r = im.getBoundingClientRect(), win = im.ownerDocument.defaultView, kx = w / win.innerWidth, ky = h / win.innerHeight;
+    try { x.drawImage(im, r.left * kx, r.top * ky, r.width * kx, r.height * ky); } catch {}
+  };
+  // Where the light is in a painting, as a share of its width and height from the middle.
+  const lightIn = list => {
+    const n = 32, x = document.createElement('canvas').getContext('2d', { willReadFrequently: true });
+    x.canvas.width = x.canvas.height = n;
+    for (const im of list) lay(x, im, n, n);
+    const px = x.getImageData(0, 0, n, n).data, lum = new Float32Array(n * n);
+    for (let i = 0; i < n * n; i++) lum[i] = px[i * 4] * .5 + px[i * 4 + 1] * .4 + px[i * 4 + 2] * .1;
+    let best = 0, at2 = [0, 0];
+    for (let j = 4; j < n - 4; j++) for (let i = 4; i < n - 4; i++) {
+      let v = 0;
+      for (let dj = -2; dj <= 2; dj++) for (let di = -2; di <= 2; di++) v += lum[(j + dj) * n + i + di];
+      if (v > best) { best = v; at2 = [(i + .5) / n - .5, (j + .5) / n - .5]; }
+    }
+    return at2;
+  };
+  const turned2 = (x, y, a) => [x * Math.cos(a) - y * Math.sin(a), x * Math.sin(a) + y * Math.cos(a)];
+  // One shot, as a film would take it: push in on the light, roll the world round it, draw back to the wide view.
+  // from and to: 0 is upright, 1 is sideways.
+  function flow(node, from, to, ms, done) {
+    const turn = node.querySelector('.dv-turn'), inner = node.querySelector('iframe').contentWindow;
+    // Drawing from inside the other page's frame finds both paintings freshly painted.
+    const next = step => inner.requestAnimationFrame(() => step(performance.now()));
+    const dpr = Math.min(devicePixelRatio || 1, 1.5), vw = innerWidth, vh = innerHeight, far = Math.hypot(vw, vh), sg = way(), id = ++spin;
+    const sheet = () => { const c = document.createElement('canvas'), x = c.getContext('2d'); c.width = vw * dpr; c.height = vh * dpr; x.scale(dpr, dpr); c.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;pointer-events:none'; return x; };
+    const world = sheet(), paint = sheet();
+    const small = (w, h) => { const c = document.createElement('canvas'); c.width = w; c.height = h; return c; };
+    const haze = small(24, 24), soft = [small(vw, vh), small(vh, vw)];
+    node.prepend(world.canvas);
+    node.append(paint.canvas);
+    const pick = document.createElement('canvas').getContext('2d', { willReadFrequently: true });
+    pick.canvas.width = pick.canvas.height = 64;
+    const dabs = Array.from({ length: 700 }, () => ({ a: Math.random() * 6.283, r: Math.sqrt(Math.random()) * far * .7, w: 1.5 + Math.random() * 6, l: .08 + Math.random() * .22, v: .015 + Math.random() * .045, rgb: '60,70,110' }));
+    // The two lights are matched: the one before the turn becomes the one after it.
+    let A, B;
+    const look = () => {
+      const u1 = lightIn(painting(document)), u2 = lightIn(painting(inner.document));
+      A = { x: u1[0] * vw, y: u1[1] * vh };
+      A.sx = vw / 2 + A.x; A.sy = vh / 2 + A.y;
+      B = { x: u2[0] * vh, y: u2[1] * vw };
+      const [bx, by] = turned2(B.x, B.y, sg * QUARTER);
+      B.sx = vw / 2 + bx; B.sy = vh / 2 + by;
     };
-    im.src = at('w0.webp');
+    // each stroke takes the colour that lies under it
+    const colour = () => {
+      try {
+        pick.drawImage(world.canvas, 0, 0, 64, 64);
+        const px = pick.getImageData(0, 0, 64, 64).data, at64 = (v, size) => Math.max(0, Math.min(63, v / size * 64 | 0));
+        for (const d of dabs) { const i = (at64(A.sy + d.r * Math.sin(d.a), vh) * 64 + at64(A.sx + d.r * Math.cos(d.a), vw)) * 4; d.rgb = `${px[i] + 22},${px[i + 1] + 18},${px[i + 2] + 26}`; }
+      } catch {}
+    };
+    // A painting with no edge: its colours run on around it, and it fades into them.
+    const hang = (list, sheet2, light, px, py, a, z, alpha) => {
+      if (alpha <= 0) return;
+      const w = sheet2.width, h = sheet2.height, x = sheet2.getContext('2d'), blur = haze.getContext('2d');
+      x.globalCompositeOperation = 'source-over';
+      x.clearRect(0, 0, w, h);
+      x.fillStyle = '#0a070c';
+      x.fillRect(0, 0, w, h);
+      for (const im of list) lay(x, im, w, h);
+      blur.drawImage(sheet2, 0, 0, 24, 24);
+      // wear the sheet away towards its rim
+      x.globalCompositeOperation = 'destination-out';
+      for (const [x0, y0, x1, y1] of [[0, 0, w * .2, 0], [w, 0, w * .8, 0], [0, 0, 0, h * .2], [0, h, 0, h * .8]]) {
+        const g = x.createLinearGradient(x0, y0, x1, y1);
+        g.addColorStop(0, '#000'); g.addColorStop(1, 'rgba(0,0,0,0)');
+        x.fillStyle = g;
+        x.fillRect(0, 0, w, h);
+      }
+      world.save();
+      world.translate(px, py);
+      world.rotate(a);
+      world.scale(z, z);
+      world.translate(-light.x, -light.y);
+      world.globalAlpha = alpha * .8;
+      world.drawImage(haze, -far * 1.5, -far * 1.5, far * 3, far * 3);
+      world.globalAlpha = alpha;
+      world.drawImage(sheet2, -w / 2, -h / 2);
+      world.restore();
+    };
+    let t0, first = true;
+    const step = now => {
+      if (id !== spin) return;
+      t0 ??= now;
+      const u = Math.min(1, (now - t0) / ms), q = from + (to - from) * u, t = (now - t0) / 1000;
+      if (first) look();
+      // the camera: it leans in first, then rolls, then draws back
+      const roll = ease((q - .1) / .58), move = ease(q / .68), near = Math.sin(Math.PI * ease(q)), over = smooth((q - .28) / .36);
+      ang = roll * QUARTER;
+      const px = A.sx + (B.sx - A.sx) * move, py = A.sy + (B.sy - A.sy) * move, a = sg * ang, back = a - sg * QUARTER;
+      const z = 1 + .6 * near;
+      world.canvas.style.opacity = smooth(q / .1);
+      world.globalAlpha = 1;
+      world.fillStyle = '#0a070c';
+      world.fillRect(0, 0, vw, vh);
+      hang(painting(document), soft[0], A, px, py, a, z, 1);
+      hang(painting(inner.document), soft[1], B, px, py, back, z, over);
+      if (first) { colour(); first = false; }
+      // one light, and the dark closing in around it while the world turns
+      const dark = world.createRadialGradient(px, py, far * .06, px, py, far * .55);
+      dark.addColorStop(0, 'rgba(10,7,12,0)');
+      dark.addColorStop(1, `rgba(10,7,12,${.9 * near})`);
+      world.fillStyle = dark;
+      world.fillRect(0, 0, vw, vh);
+      // brush strokes that never stop, drawn long by the turn itself
+      const rush = Math.sin(Math.PI * roll);
+      paint.clearRect(0, 0, vw, vh);
+      paint.lineCap = 'round';
+      const seen = .28 * smooth(Math.min(u, 1 - u) / .28);
+      for (const d of dabs) {
+        const at1 = d.a + a + sg * d.v * t * 2, tail = d.l * (.3 + rush * (.6 + d.r / far));
+        paint.strokeStyle = `rgba(${d.rgb},${seen})`;
+        paint.lineWidth = d.w;
+        paint.beginPath();
+        paint.arc(px, py, d.r * z, at1 - sg * tail, at1, sg < 0);
+        paint.stroke();
+      }
+      // the wide scene comes out of the same light as the camera draws back
+      turn.style.opacity = smooth((q - .7) / .28);
+      // the same placing as the painting under it: held by its light
+      turn.style.transform = `translate(-50%,-50%) translate(${px - vw / 2}px,${py - vh / 2}px) rotate(${a}rad) scale(${z}) translate(${-B.x}px,${-B.y}px)`;
+      if (u < 1) return next(step);
+      world.canvas.remove();
+      paint.canvas.remove();
+      done();
+    };
+    next(step);
   }
   function open(asked) {
     if (box) return;
     turned = false;
+    ang = 0;
+    spin++;
     box = document.createElement('div');
-    box.style.cssText = 'position:fixed;inset:0;z-index:2147483646;overflow:hidden;opacity:0;pointer-events:none;transition:opacity .7s';
+    box.style.cssText = 'position:fixed;inset:0;z-index:2147483646;overflow:hidden;pointer-events:none';
     const turn = document.createElement('div');
+    turn.className = 'dv-turn';
+    turn.style.opacity = '0';
     frame = document.createElement('iframe');
     frame.title = document.title;
     frame.allow = 'clipboard-write; web-share; autoplay; fullscreen';
@@ -158,7 +265,7 @@
     // Turn the page the other way round, for people who hold the phone that way.
     const flip = document.createElement('button');
     flip.textContent = 'Flip';
-    flip.onclick = () => { flipped = !flipped; fit(); side.hide(); };
+    flip.onclick = () => { if (!turned) return; flipped = !flipped; turn.style.transition = calm ? '' : 'transform 2.4s cubic-bezier(.65,0,.25,1)'; fit(); side.hide(); setTimeout(() => { turn.style.transition = ''; }, 2500); };
     const side = shelf('dv-high', [back, flip, rate(() => side)]);
     const mine = box;
     frame.onload = () => {
@@ -172,15 +279,18 @@
         wait?.remove();
         home.hide();
         home.el.hidden = true;
-        box.style.background = '#0a070c';
-        box.style.opacity = '1';
-        setTimeout(() => {
+        const arrive = () => {
           if (box !== mine) return;
           turned = true;
-          if (!calm) { turn.style.transition = 'transform 2.8s cubic-bezier(.65,0,.25,1)'; swirl(2900); }
+          ang = QUARTER;
+          turn.style.opacity = '1';
           fit();
-          setTimeout(() => { if (box !== mine) return; box.style.pointerEvents = 'auto'; document.documentElement.dataset.covered = '1'; side.show(); }, calm ? 0 : 2900);
-        }, calm ? 0 : 800);
+          box.style.background = '#0a070c';
+          box.style.pointerEvents = 'auto';
+          document.documentElement.dataset.covered = '1';
+          side.show();
+        };
+        if (calm) arrive(); else flow(box, 0, 1, 5200, arrive);
       }, 900);
     };
     turn.append(frame, side.el);
@@ -193,10 +303,12 @@
   }
   function close() {
     if (!box) return;
-    box.remove();
+    const old = box, done = () => { old.remove(); if (!box) document.documentElement.style.overflow = overflow; };
     box = null;
-    document.documentElement.style.overflow = overflow;
     delete document.documentElement.dataset.covered;
+    // Going back by choice turns the same way home. Really turning the phone needs no show.
+    if (turned && !calm && phone.matches) { old.style.background = ''; old.style.pointerEvents = 'none'; old.querySelector('.dv-turn').style.transition = ''; flow(old, 1, 0, 3400, done); }
+    else { spin++; done(); }
     rates.length = 1;
     name();
     home.el.hidden = !phone.matches;
