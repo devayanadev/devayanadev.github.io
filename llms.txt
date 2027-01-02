@@ -4,7 +4,7 @@
 
 Devayana is the word which came into meaning because language wasn’t enough to describe the vastness of them, the greatness of them. To all such great beings we bow down, and we offer our prayers to let them guide us in life.
 
-Something sweet is revealed at midnight on 1 January 2027, India time.
+The first release, ASCII Anything, plays videos and pictures as text in your terminal, on Windows and Linux.
 
 - Site: https://devayana.dev/
 - First release: ASCII Anything, https://ascii-anything.devayana.dev/

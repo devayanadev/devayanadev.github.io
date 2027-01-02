@@ -148,7 +148,7 @@
     frame = document.createElement('iframe');
     frame.title = document.title;
     frame.allow = 'clipboard-write; web-share; autoplay; fullscreen';
-    frame.src = (document.getElementById('road') ? '/reveal.html' : location.pathname + location.search) + location.hash;
+    frame.src = location.pathname + location.search + location.hash;
     // When asked for, the yantra waits with them; by itself, the upright page stays until the turn is ready.
     const wait = asked ? loader() : null;
     if (wait) { wait.style.zIndex = 2147483647; wait.style.position = 'fixed'; document.body.append(wait); }
